@@ -38,6 +38,42 @@ description: UI设计师001/002在用户要求切图、PNG图标/背景资源、
 - 文件命名：短、语义化、稳定，如 `icon_nav_overview_active.png`、`bg_dashboard.png`、`deco_map_glow.png`；不只用 `01_顶部区域.png` 等没有资产语义的名称。
 - 交付的图标、背景及组件须有**资源映射清单**，列清楚每张资产在哪个 HTML/CSS/JS 部位被引用，避免“切了很多但页面没用”。
 
+### SH0～SH6｜渐变阴影、投影与漫射光的完整范围
+
+**核心原则：切图服从原图真实光影，不服从执行者预设的像素参数。**
+
+- **SH0｜禁止任意固定边界**：不得用固定 38px、固定 padding、固定 blur radius、固定 Alpha 阈值或固定矩形蒙版决定柔影/光晕边界。任何参数必须来自原始图层实际分布测量，并记录依据；测量值不能被反过来当作通用常量。
+- **SH1｜完整保留源范围**：以原始阴影/光效图层的真实画布与 bounds 为准，保留主体向外衰减的颜色、Alpha、非矩形扩散形态和半透明抗锯齿像素。允许去掉经源 Alpha 证明完全透明的外围画布，但不得丢失任何可见源像素；不能为了文件更小而截短柔影尾部。
+- **SH2｜不造光、不改光**：不得在边界强制 Alpha 清零，不得先模糊再裁切，不得自行加重、扩大、改色、重绘或叠加新的阴影/光晕来冒充原图。用户要求保留原效果时，CSS 新阴影不能补救素材提取失败。
+- **SH3｜按来源分级**：有 PSD/PSB/矢量/3D 可编辑源时，优先直接导出原生阴影/光效层并保留其 bounds；只有扁平位图时，标注 masked 或 reconstructed，基于原图与可验证 underlay 处理，说明不可逆区域，不得称原生无损提取。无法可靠分离时标未验证/未通过。
+- **SH4｜独立组件与复合页面双验**：先检查 PNG 的 Alpha 渐变与四边边界，再将资源放回原页面相同坐标、比例、背景、层级和缩放状态，检查柔影连续性、卡片/底座交界、重叠关系及接缝。组件单图通过不代表 HTML 复合通过。
+- **SH5｜来源像素证据**：对 layer_export，用源 RGBA 图层与导出 PNG 按声明的 offset 做逐像素 Alpha/RGB 对照；任何被裁掉、改色、模糊或 Alpha 截断的可见像素均失败。对 masked/reconstructed，不伪称源层像素守恒，必须以同画布原图与实际复合截图验证。
+- **SH6｜脚本只作门禁，不替代审图**：使用 scripts/audit_soft_shadow_preservation.py 核验源层像素与复合 ROI；测试覆盖不同画布尺寸、不同扩散半径、非矩形形态、固定范围截断、硬清零及复合接缝。脚本 PASS 仍须人工在 100%/400%、棋盘/浅/深底和实际 HTML 中复核。
+
+计划文件需同时声明导出资产、来源类型、原层放置偏移、边缘策略，以及同画布原始复合图/HTML候选图。示例：
+
+~~~json
+{
+  "schema_version": "1.0",
+  "assets": [{
+    "asset_path": "assets/components/card-shadow.png",
+    "source_kind": "layer_export",
+    "source_layer_path": "source/card-shadow-layer.png",
+    "offset_xy": [0, 0],
+    "edge_policy": "closed",
+    "soft_edge_required": true
+  }],
+  "composite": {
+    "reference_path": "preview/reference.png",
+    "candidate_path": "preview/html-render.png",
+    "roi_xywh": [120, 80, 520, 360],
+    "max_channel_delta": 0
+  }
+}
+~~~
+
+roi_xywh 是同画布复合对照的**审查区域**，不是 PNG 提取裁切边界。若使用 intentional_bleed，必须说明为何原图内容有意延伸至画布边缘；若放宽复合像素容差，必须填写可核验的 tolerance_reason。
+
 ## 4. HTML 必须真正还原并可操作
 
 1. 建立可运行的 `index.html` 页面，优先按实际设计画布建立主要栅格结构、标题、图标按钮、图表区和状态区。用户要求交互时，菜单切换、hover/active、折叠、筛选或页面跳转必须有真实事件；未接后端则明确模拟数据。

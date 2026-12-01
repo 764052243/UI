@@ -53,6 +53,16 @@
 
 注意：**“Alpha边缘有中间值”不自动证明没有毛边；“Alpha边缘非常锐利”也不自动证明有错**（几何直角有时需要硬边）。数值工具可以发现“触边裁断”“大面积空白/透明”“几乎纯色背景”，但**不能凭单一阈值认定高质量抗锯齿**，必须按金样人工核对。
 
+
+
+### 柔性阴影/漫射光的范围保护
+
+阴影和外发光的提取边界必须由**当前原始素材的实际 Alpha 分布与源层 bounds**决定，不得预设 38px、固定 padding、固定 blur radius 或固定 Alpha 阈值。不得在矩形边缘强制 Alpha 清零、先模糊再裁切、删除低透明尾部或自行加重光影。源图层可用时直接导出原生效果层；扁平位图抠取/重建必须标注来源性质和不可逆区域，不能称无损。
+
+资产单件验收之外，还必须在相同画布、坐标、比例、背景和层级下复合，对照原始页面与实际 HTML 候选的阴影 ROI，检查卡片/底座交接、柔影连续性、矩形截断和透明断层。不得以 CSS 新阴影掩盖提取失败，除非用户明确授权替代。
+
+可执行对照：python scripts/audit_soft_shadow_preservation.py soft-shadow-plan.json --root delivery --report reports/soft-shadow-qa.json；合成回归：python -m unittest discover -s tests -p 'test_audit_soft_shadow_preservation.py' -v。脚本不修图、不执行 Photoshop，也不替代人工金样验收。
+
 ## 五、交付清单要记录“为什么切它”，不是只记录“切了几张”
 
 将资产清单升级为 `schema_version: "1.1"` 时，额外填写：
