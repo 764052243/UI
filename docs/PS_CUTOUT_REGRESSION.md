@@ -1,4 +1,4 @@
-# UI000｜Photoshop级切图、完整视觉单元与原生分辨率回归 V1.0
+# UI000｜Photoshop级切图、完整视觉单元与原生分辨率回归 V1.1
 
 > 此文为规范与验证，不是已经替002修复了原大屏。**不会上传用户高清图、PSD、PNG或文件夹截图到公开仓库**。本轮只在当前会话私有环境读取到用户提交的 `deco_business_plinth_shared.png` 真实PNG用于测量。
 
@@ -80,7 +80,32 @@ python -m unittest discover -s tests -p 'test_audit_cutout_source_quality.py' -v
 | PA-13 | 所有底托切成多份重复PNG | 共享可复用底托；不同业务glyph分别导出/组合 |
 | PA-14 | 用户已确认其他模块被顺手改色/变形 | 保留认可金样与非目标区域像素和布局，不允许改版 |
 
-## 4. 002下一次返工实际完成标准
+## 4. PA-15～PA-23｜渐变阴影/光晕完整范围回归
+
+以下全部使用合成测试素材，不包含用户私有图稿。自动测试覆盖不同画布尺寸、扩散半径和非矩形 Alpha 形态；真实项目仍需使用其原始源层与同画布页面截图。
+
+| 用例 | 失败或验收场景 | 通过条件 |
+|---|---|---|
+| PA-15 | 统一按 38px 或其他固定像素范围裁阴影 | 以当前源层真实 bounds 为准；逐像素比较后无可见源像素丢失 |
+| PA-16 | 阴影扩散范围随源尺寸/半径变化，仍套用旧 padding | 小/中/大画布与不同扩散范围均保留源 Alpha；不得把某个样例数值写成全局常量 |
+| PA-17 | 非矩形扩散光被矩形蒙版截断 | 不规则轮廓与半透明尾部完整，源层 Alpha/RGB 守恒 |
+| PA-18 | 低 Alpha 尾部被阈值清零或边缘突然归零 | 不做无依据 Alpha 阈值；原层导出与源 Alpha 逐像素一致 |
+| PA-19 | 先模糊再裁切、或人为加重阴影掩盖缺失 | 不新增/增强/改色阴影；只保留原图实际效果 |
+| PA-20 | PNG 单件完整但放回页面后卡片/底座交界出现接缝 | 同画布、同坐标、同缩放的复合 ROI 对照通过；无断层/矩形边界 |
+| PA-21 | 仅有扁平图，却宣称阴影为原生无损提取 | 标注 masked/reconstructed，说明不可逆区域，以复合金样验证，不冒称源层守恒 |
+| PA-22 | 将 Alpha 接触画布边缘简单改成 intentional_bleed 规避失败 | 仅当原稿确实贴边并有记录理由时允许；否则按截断风险失败 |
+| PA-23 | 用 CSS 新阴影补偿 PNG 已丢失的原阴影 | 除非用户明确授权替代，否则素材提取未通过，禁止用新增阴影掩盖 |
+
+**自动回归命令：**
+
+~~~bash
+python -m unittest discover -s tests -p 'test_audit_soft_shadow_preservation.py' -v
+python scripts/audit_soft_shadow_preservation.py soft-shadow-plan.json --root delivery --report reports/soft-shadow-qa.json
+~~~
+
+脚本对 layer_export 比较源层与输出 PNG 的 Alpha/RGB；对 masked/reconstructed 不声称源层像素守恒，必须提供同画布原始复合图与候选图。composite.roi_xywh 是审查区域而非切图边界；任何容差必须填写原因。脚本 PASS 只代表声明的自动对照通过，仍需人工 100%/400% 与实际 HTML 复核。
+
+## 5. 执行者下一次返工实际完成标准
 
 002读取可编辑源图层与实际PNG → 确认独立glyph、完整底托与完整视觉单元的交付目标 → 在PS或等效编辑器从真实层导出足够像素密度的alpha PNG → 修复蒙版毛边及光晕 → 提供分层/复合PNG、三底色质量预览、原生来源和目标DPR证据 → 在真实HTML重新组合并与认可原图逐区验收 → 交完整ZIP。任一关键项未完成必须标记未通过，不再以“切出PNG数量、脚本合成测试PASS”冒充用户真实交付。
 
