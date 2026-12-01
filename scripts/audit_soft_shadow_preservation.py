@@ -9,7 +9,7 @@ import argparse
 import json
 import sys
 from pathlib import Path, PurePosixPath
-from PIL import Image, ImageChops, UnidentifiedImageError
+from PIL import Image, UnidentifiedImageError
 
 
 def safe_file(root, value, label):
