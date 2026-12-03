@@ -156,6 +156,17 @@ class PreciseMicroEditTest(unittest.TestCase):
         self.assertEqual(self.result()["status"], "FAIL")
         self.assertGreater(self.result()["changed_pixels_in_protected_regions"], 0)
 
+    def test_background_and_primary_visual_protected_rois_reject_drift(self):
+        # Synthetic protected ROIs stand for the page background and a nearby
+        # primary visual/hero object. Local underline change remains authorized.
+        self.plan["protected_regions"].extend([[0, 0, 9, 40], [42, 0, 8, 40]])
+        self.after.putpixel((5, 5), (30, 58, 63, 255))
+        self.after.putpixel((45, 20), (190, 176, 155, 255))
+        result = self.result()
+        self.assertEqual(result["status"], "FAIL")
+        self.assertEqual(result["changed_pixels_in_protected_regions"], 2)
+        self.assertEqual(result["changed_pixels_outside_target"], 2)
+
     def test_connect_word_modified_fails(self):
         self.after.putpixel((20, 10), (0, 15, 18, 255))
         self.assertTrue(any("outside authorized" in e for e in self.result()["errors"]))
