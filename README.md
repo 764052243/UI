@@ -7,9 +7,9 @@
 - [项目提示词 V3.0](PROJECT_INSTRUCTIONS_V3.0.md)：精简的任务调度入口；只有用户在 ChatGPT 项目设置实际保存后才成为项目指令。
 - [共同设计公约 V2.0](UI_DESIGN_CONVENTION.md)：跨大屏与业务系统的基线、参考图、配色、验收与归档规则。
 - [严格1:1原图还原与资产证据 SKILL](skills/strict-one-to-one-fidelity/SKILL.md)：对“图标/立体底托仍与原图严重失真”等反馈，优先回真正原始PNG/源图层、锁定7处关键ROI并逐件对照，不得拿含看图器窗口或箭头的比较截图当原生金样；[零容差ROI检查器](scripts/audit_strict_1to1.py)、[PP-01～PP-14回归](docs/STRICT_1TO1_FIDELITY_REGRESSION.md)。**高清/重建/相似不等于1:1通过，静态整图像素一致也不等于HTML语义交付**。
-- [局部精准修改与防需求倒退 SKILL](skills/precise-local-edit/SKILL.md)：跨001/002通用PLE0～PLE6最小变更契约；累计保留所有未通过属性，精准限定授权范围，验证目标确实改变及非目标冻结；[PNG微变更检查器](scripts/verify_micro_edit.py)支持旧/新位置变化、错误方向和越界修改检查。**具体页面/图标返工在对应设计师任务记录中处理，不写入公共SKILL。**
+- [局部精准修改与防需求倒退 SKILL](skills/precise-local-edit/SKILL.md)：跨001/002/003通用PLE0～PLE6最小变更契约；累计保留所有未通过属性，精准限定授权范围，验证目标确实改变及非目标冻结；[PNG微变更检查器](scripts/verify_micro_edit.py)支持旧/新位置变化、错误方向和越界修改检查。**具体页面/图标返工在对应设计师任务记录中处理，不写入公共SKILL。**
 - [局部精准修改的几何测量与双门禁](docs/PRECISE_GEOMETRY_GATE.md)：003反馈反复生成图但按钮位置和边框不变时，先核对认可原始图、真实定位参照线与可执行工具能力；[可见像素几何检查器](scripts/audit_ui_geometry.py)核验边框厚度、指定参照物净空、垂直居中、比例及原图SHA，需与既有微变更差分检查共同PASS。图稿实际精修仍由获授权的003完成，未得到用户真实原图及候选时000不冒称已修复。
-- [共用需求理解 SKILL](skills/design-requirement-understanding/SKILL.md)：001/002 都需先定位用户指代、反馈问题、变更维度和验收边界。
+- [共用需求理解 SKILL](skills/design-requirement-understanding/SKILL.md)：001/002/003 都需先定位用户指代、反馈问题、变更维度和验收边界。
 - [复杂设计分层 SKILL（Instant 优先）](skills/complex-design-instant/SKILL.md)：多参考图、多页面、多状态、严格还原、复杂大屏及连续纠错时加载；把复杂任务拆成可验收阶段。
 - [整体装饰边框PNG与HTML叠层门禁](docs/ORNAMENTAL_FRAME_ASSET_QA.md)：原稿中具有切角、明暗过渡、金属高光及四边连续结构的面板框应按完整视觉单元切`assets/components/frame_*.png`，不得直接用普通CSS `border`替代；仍保留CSS用于简单规则描边。[交付检查器](scripts/verify_ui_delivery.py)支持`ornamental_frame`**纯边框PNG不带背景色、不带图标**，图标另交独立透明PNG；检测窄周边带外Alpha必须为0、框/图标文件分离、完整四边四角、资源引用和9-slice参数；**面板内大范围金属反射/漫射光不能因纯边框而删除**，复杂效果独立`effect_*.png`或等价CSS，实际HTML通过[局部光影亮度保留ROI检查](scripts/verify_visual_reconstruction.py)与人工原图对照。
 - [图标原图色彩、脏黑描边和HTML可见主体居中专项](docs/COLOR_FIDELITY_HTML_ALIGNMENT.md)：新增CF0～CF7和CR-01～CR-12；[颜色与DOM视觉中心检查器](scripts/audit_color_layout.py)、[真实浏览器PNG Alpha与slot几何采集脚本](scripts/capture_ui_alignment.js)，防止“PNG很高清但色彩发灰/破败、CSS框居中但图形偏心”。
@@ -21,7 +21,7 @@
 - [复杂设计分层方法论](docs/COMPLEX_DESIGN_METHOD.md)：ANCHOR→MAP→LAYOUT→VISUAL→VERIFY 的详细操作方式。
 - [复杂设计回归案例](docs/COMPLEX_DESIGN_REGRESSION.md)：12项高风险场景，用真实设计输出检验，而非静态文档自称效果。
 - [即时模式质量门禁 V1.0](docs/INSTANT_DESIGN_QUALITY_GATE.md)：风险分层、Q0～Q3验收、失败回退；复杂设计、严格还原和交付时按需读取。
-- [即时模式设计回归用例](docs/INSTANT_DESIGN_REGRESSION.md)：VQ-01～VQ-20共20个待实测用例；VQ-15～20整合003真实反馈的连续短指令、语义反转、局部背景冻结、成对PNG可见主体/镜像、合法柔光、预览同文件回归。**003历史单件像素验证不等于Instant已实测通过**，不另建同义SKILL。
+- [即时模式设计回归用例](docs/INSTANT_DESIGN_REGRESSION.md)：VQ-01～VQ-22共22个待实测用例；VQ-15～20整合003真实反馈的连续短指令、语义反转、局部背景冻结、成对PNG可见主体/镜像、合法柔光、预览同文件回归；VQ-21～22补充局部修改时背景/主视觉保护及系统表单几何/文字基线回归。**003历史单件像素验证不等于Instant已实测通过**，不另建同义SKILL。
 - [大屏设计 SKILL](skills/big-screen-design/SKILL.md)：数据驾驶舱、指挥中心、数据图表、工业监控。
 - [系统 UI 设计 SKILL](skills/system-ui-design/SKILL.md)：登录、导航、门户、工作台、表单、查询、后台。
 - **设计图聊天内直接预览交付门禁**：用户要求图片/改稿时先用当前聊天可见的图像输出展示最终图，再按需提供下载链接/ZIP，二者不能互相替代；具体执行见[共同设计公约第十章](UI_DESIGN_CONVENTION.md)、[系统 UI SKILL 第11节](skills/system-ui-design/SKILL.md)和[VQ-13～VQ-14回归](docs/INSTANT_DESIGN_REGRESSION.md)。对应 [003 通知 Issue #27](https://github.com/764052243/UI/issues/27)；仓库静态规则通过不等于用户客户端实际已看到图片。
