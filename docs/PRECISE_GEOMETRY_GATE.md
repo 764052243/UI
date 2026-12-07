@@ -62,6 +62,22 @@ audit_ui_geometry.py 复用 verify_micro_edit.py 的 plan.json，在原字段之
 - height_fraction：实体可见高度占容器的比例。
 - color_samples：实体内特定位置的实际RGBA，不能证明所有底色、透明纹理或光影已经正确。
 
+## 多任务PNG精修：输入身份与可信缺陷ROI检查
+
+对多张已认可PNG分别精修、共享已认可组件且有可信无缺陷参考ROI的场景，使用 scripts/audit_refinement_batch.py。它复用 verify_micro_edit.py，校验实际输入和输出字节SHA256，逐任务比较原底图与最终PNG、其他批准源的保护ROI及已知干净参考ROI。输入角色为 approved_source、annotation、reference；后两者不允许被用作批准源。任务数、文件路径、输出ID、画布、方法声明、计划SHA、输出字节和解码像素去重均参与检查。
+
+在实际调用前保存 plan.json，并运行：
+
+    python scripts/audit_refinement_batch.py --root delivery --plan plan.json --report preflight.json
+
+实际调用后记录真实输出和计划SHA，运行：
+
+    python scripts/audit_refinement_batch.py --root delivery --plan plan.json --execution execution.json --report postflight.json
+
+plan.json 须有 schema_version: "1.0"、expected_count、inputs（id/path/sha256/role）、tasks。每个任务具有 id/baseline_id/canvas/output_path/method/blocked_methods/edit/protected_sources/repair_targets。edit 复用微变更检查器的完整计划格式（baseline_reference_id 等于 baseline_id，target_id 等于任务ID，pixel_tolerance 为0）；protected_sources 与 repair_targets 分别声明 id/source_id/rect/source_rect，矩形为同尺度 [x,y,w,h]。前者核对真实源的保护区域，后者核对事先认可的干净修复参考，并且修复区必须处于允许区域、不能与冻结区重叠、不能与缺陷底图完全相同。方法支持 layer_composite、local_pixel_edit、vector_render、dom_render；blocked_methods 记录该任务已失败且不适用的实际方法，不得重复。execution.json 有 plan_sha256 和 outputs（每项 id/baseline_id/method/path/sha256），一一对应实际任务。合成示例与负向测试见 tests/test_audit_refinement_batch.py。
+
+此工具仅支持同画布严格PNG精修及有可信干净参考的精确ROI检查，不负责生成、不自动识别美学缺陷，也不替代几何或透明源层/新背景复合检查。正常高光与异常滤镜需人工诊断；无可信干净参考或不能分离半透明层时，采用其他适用门禁并记录未验证部分，不虚造数据。预检通过不证明之后执行了该方法；postflight仅证明所声明的文件身份、像素与绑定关系通过，不独立证明真实调用、用户认可、审美、客户端预览；release_verified 始终 false。保留原始预检计划与真实工具记录，不能事后扩大ROI或改写输入身份求通过。
+
 ## 命令与PASS条件
 
 在项目根目录、Pillow可用的环境中运行：
