@@ -227,5 +227,26 @@ class PreciseMicroEditTest(unittest.TestCase):
         self.assertEqual(self.result()["status"], "FAIL")
 
 
+    def test_background_redesign_preserves_explicit_opaque_components(self):
+        # Entire remaining background is authorized; opaque brand/panel are not.
+        plan = {
+            "schema_version": "1.0", "baseline_reference_id": "approved-source",
+            "target_id": "background-redesign", "allowed_regions": [[0, 0, 80, 40]],
+            "protected_regions": [[10, 8, 32, 7], [50, 0, 30, 40]],
+            "pixel_tolerance": 0,
+        }
+        candidate = self.before.copy()
+        for y in range(40):
+            for x in range(50):
+                if not (10 <= x < 42 and 8 <= y < 15):
+                    candidate.putpixel((x, y), (70, 100, 150, 255))
+        result = lib.check(self.before, candidate, plan)
+        self.assertEqual(result["status"], "PASS", result["errors"])
+        candidate.putpixel((60, 10), (30, 40, 50, 255))
+        result = lib.check(self.before, candidate, plan)
+        self.assertEqual(result["status"], "FAIL")
+        self.assertEqual(result["changed_pixels_in_protected_regions"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()
