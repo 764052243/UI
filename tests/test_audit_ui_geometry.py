@@ -95,4 +95,29 @@ class GeometryAuditTest(unittest.TestCase):
         self.plan['geometry']['entities']['frame']['roi']=[0,0,500,100]
         with self.assertRaises(ValueError):self.run_audit()
 
+class ChartGapRegressionTest(unittest.TestCase):
+    def test_individual_and_group_gaps_from_rendered_pixels(self):
+        # Synthetic chart, not a universal width or gap prescription.
+        img = Image.new('RGBA', (100, 60), (245, 245, 245, 255))
+        color = (30, 90, 160, 255)
+        bars = [(10, 18), (22, 30), (45, 53), (57, 65)]
+        entities = {}
+        for i, (left, right) in enumerate(bars):
+            img.paste(color, (left, 10+i*3, right, 50))
+            # ROIs cover full bars and adjacent possible drift, not expected bbox alone.
+            lo, hi = [(7, 20), (20, 37), (40, 55), (55, 72)][i]
+            entities[str(i)] = {'roi': [lo, 0, hi-lo, 60], 'color_rgba': list(color)}
+        constraints = [{'id': str(i), 'type': 'horizontal_gap', 'left': str(i),
+                        'right': str(i+1), 'expected_px': gap}
+                       for i, gap in enumerate([4, 15, 4])]
+        plan = {'geometry': {'entities': entities, 'constraints': constraints}}
+        self.assertEqual(lib.measure(img, plan)['status'], 'PASS')
+        # Extend both adjacent bars to touch at x=20. Group gap remains unchanged.
+        img.paste(color, (18, 10, 20, 50))
+        img.paste(color, (20, 13, 22, 50))
+        result = lib.measure(img, plan)
+        self.assertEqual(result['status'], 'FAIL')
+        self.assertEqual(result['geometry_constraints'][0]['observed']['gap_px'], 0)
+        self.assertEqual(result['geometry_constraints'][1]['status'], 'PASS')
+
 if __name__=='__main__':unittest.main()
