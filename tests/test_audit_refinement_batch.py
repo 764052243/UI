@@ -1,5 +1,4 @@
 """Synthetic multi-source refinement tests; no private design files."""
-import copy
 import sys
 import tempfile
 import unittest
