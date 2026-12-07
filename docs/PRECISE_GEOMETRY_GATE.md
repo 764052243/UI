@@ -1,6 +1,6 @@
 # 局部精准修改的几何测量与发布门禁
 
-适用范围：已认可UI图稿的精确像素位置、可见边框粗细、直角、指定参照物净空、垂直居中、占容器比例、局部颜色。补充 skills/precise-local-edit/SKILL.md V2.0，不引入具体页面、品牌色或坐标的公共规则。
+适用范围：已认可UI图稿的精确像素位置、可见边框粗细、直角、指定参照物净空、垂直居中、占容器比例、局部颜色。补充 skills/precise-local-edit/SKILL.md V2.1，不引入具体页面、品牌色或坐标的公共规则。
 
 ## 失败根因与工具能力门禁
 
@@ -27,6 +27,10 @@
 | 文字基线 | 字体/字号/字重/字间距/颜色、基线位置与对齐方式 |
 
 HTML/CSS 优先用真实 DOM getBoundingClientRect()、getComputedStyle() 和源 CSS diff 保存前后数值；PNG 则在同原生画布下按命名 ROI 比较可见轮廓、边界和间距。只改一个字段时，其余关系默认冻结；如果用户授权改变某个关系，仍须检查其余关系没有被连带重排。圆角/弧度、复杂面板边界和文字基线不能仅靠元素外接矩形推断，需另做同尺度 ROI 人工核对。缺少源图/源 DOM 或无法复现同视口时，相关关系标记未验证。
+
+## 图表可见净空与业务语义验收
+
+适用于系统首页、数据大屏及其它含图表的页面。先登记分类、系列、顺序、单位、图例和数据真实性，再在最终 PNG/浏览器实际渲染中测量每根柱的可见边界、宽度、相邻柱和组间净空、标签遮挡与画布裁切。相邻柱应按实际呈现顺序命名，每一对都核验，不以组间空白冒充组内净空；用户要求柱间留缝时贴靠或重叠判失败。净空/宽度按任务设定，不采用全局固定数值。纯色柱可复用 horizontal_gap 断言与 entities 的可见 bbox；渐变、复杂透视或抗锯齿边界须用可信渲染几何或准确掩码并人工核对，不能任意缩小 ROI 让贴靠柱通过。现有脚本只检查声明的几何，不能自动识别所有柱、数据语义、标签可读性或审美；另外核查业务分类无删减、模拟数据标识和全图视觉。
 
 ## 可复用的测量契约
 
@@ -57,6 +61,22 @@ audit_ui_geometry.py 复用 verify_micro_edit.py 的 plan.json，在原字段之
 - vertical_center：实体bbox中心相对容器中心偏差。
 - height_fraction：实体可见高度占容器的比例。
 - color_samples：实体内特定位置的实际RGBA，不能证明所有底色、透明纹理或光影已经正确。
+
+## 多任务PNG精修：输入身份与可信缺陷ROI检查
+
+对多张已认可PNG分别精修、共享已认可组件且有可信无缺陷参考ROI的场景，使用 scripts/audit_refinement_batch.py。它复用 verify_micro_edit.py，校验实际输入和输出字节SHA256，逐任务比较原底图与最终PNG、其他批准源的保护ROI及已知干净参考ROI。输入角色为 approved_source、annotation、reference；后两者不允许被用作批准源。任务数、文件路径、输出ID、画布、方法声明、计划SHA、输出字节和解码像素去重均参与检查。
+
+在实际调用前保存 plan.json，并运行：
+
+    python scripts/audit_refinement_batch.py --root delivery --plan plan.json --report preflight.json
+
+实际调用后记录真实输出和计划SHA，运行：
+
+    python scripts/audit_refinement_batch.py --root delivery --plan plan.json --execution execution.json --report postflight.json
+
+plan.json 须有 schema_version: "1.0"、expected_count、inputs（id/path/sha256/role）、tasks。每个任务具有 id/baseline_id/canvas/output_path/method/blocked_methods/edit/protected_sources/repair_targets。edit 复用微变更检查器的完整计划格式（baseline_reference_id 等于 baseline_id，target_id 等于任务ID，pixel_tolerance 为0）；protected_sources 与 repair_targets 分别声明 id/source_id/rect/source_rect，矩形为同尺度 [x,y,w,h]。前者核对真实源的保护区域，后者核对事先认可的干净修复参考，并且修复区必须处于允许区域、不能与冻结区重叠、不能与缺陷底图完全相同。方法支持 layer_composite、local_pixel_edit、vector_render、dom_render；blocked_methods 记录该任务已失败且不适用的实际方法，不得重复。execution.json 有 plan_sha256 和 outputs（每项 id/baseline_id/method/path/sha256），一一对应实际任务。合成示例与负向测试见 tests/test_audit_refinement_batch.py。
+
+此工具仅支持同画布严格PNG精修及有可信干净参考的精确ROI检查，不负责生成、不自动识别美学缺陷，也不替代几何或透明源层/新背景复合检查。正常高光与异常滤镜需人工诊断；无可信干净参考或不能分离半透明层时，采用其他适用门禁并记录未验证部分，不虚造数据。预检通过不证明之后执行了该方法；postflight仅证明所声明的文件身份、像素与绑定关系通过，不独立证明真实调用、用户认可、审美、客户端预览；release_verified 始终 false。保留原始预检计划与真实工具记录，不能事后扩大ROI或改写输入身份求通过。
 
 ## 命令与PASS条件
 
