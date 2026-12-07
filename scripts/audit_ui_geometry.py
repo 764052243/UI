@@ -93,13 +93,13 @@ def measure(image, plan):
         ids.add(cid)
         issues, observed = [], {}
         name = spec.get("entity")
-        if kind in ("rect_border", "vertical_center", "height_fraction", "color_samples"):
+        if kind in ("rect_border", "vertical_center", "height_fraction", "color_samples", "width_range", "contained_in"):
             if name not in definitions:
                 raise ValueError(f"{cid}: unknown entity")
             item = entities.get(name)
             if not item:
                 issues.append("entity could not be measured")
-        elif kind == "horizontal_gap":
+        elif kind in ("horizontal_gap", "horizontal_gap_range"):
             if spec.get("left") not in definitions or spec.get("right") not in definitions:
                 raise ValueError(f"{cid}: unknown entity")
             item = None
@@ -116,6 +116,29 @@ def measure(image, plan):
             observed = {"gap_px": gap, "expected_px": target, "tolerance_px": tolerance}
             if abs(gap-target)>tolerance:
                 issues.append("horizontal clear gap does not match reference")
+        elif not issues and kind in ("width_range", "horizontal_gap_range"):
+            minimum = _number(spec.get("min_px"), cid+".min_px")
+            maximum = _number(spec.get("max_px"), cid+".max_px")
+            if maximum < minimum:
+                raise ValueError(f"{cid}: max_px must be >= min_px")
+            if kind == "width_range":
+                box = item["bbox"]
+                value = box[2]-box[0]
+                key = "width_px"
+            else:
+                l, r = entities[spec["left"]]["bbox"], entities[spec["right"]]["bbox"]
+                value = r[0]-l[2]
+                key = "gap_px"
+            observed = {key: value, "min_px": minimum, "max_px": maximum}
+            if not minimum <= value <= maximum:
+                issues.append(f"{key} outside requested range")
+        elif not issues and kind == "contained_in":
+            box = item["bbox"]
+            container = _rect(spec.get("container_rect"),image.size,cid+".container_rect")
+            observed = {"bbox_xyxy":list(box), "container_xyxy":list(container)}
+            if not (container[0] <= box[0] and container[1] <= box[1]
+                    and box[2] <= container[2] and box[3] <= container[3]):
+                issues.append("entity outside requested container")
         elif not issues and kind == "vertical_center":
             box = item["bbox"]
             container = _rect(spec.get("container_rect"),image.size,cid+".container_rect")
