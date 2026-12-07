@@ -5,7 +5,6 @@ Declared identities and pixel comparisons, not a controller for image tools.
 import argparse
 import hashlib
 import json
-import re
 import sys
 from pathlib import Path
 import verify_micro_edit as micro
@@ -116,6 +115,7 @@ def audit(root, plan, plan_sha, execution=None):
     require(set(records) == set(tasks), "missing or extra task outputs")
     reports = []
     seen_hashes = set()
+    seen_pixels = set()
     for key, task in tasks.items():
         record = records[key]
         require(record.get("baseline_id") == task["baseline_id"], "wrong task baseline: " + key)
@@ -128,6 +128,9 @@ def audit(root, plan, plan_sha, execution=None):
         require(sha not in seen_hashes, "duplicate output file content")
         seen_hashes.add(sha)
         after = micro.read_png(path)
+        pixel_hash = hashlib.sha256(after.tobytes()).hexdigest()
+        require(pixel_hash not in seen_pixels, "duplicate decoded output pixels")
+        seen_pixels.add(pixel_hash)
         require(list(after.size) == task["canvas"], "output canvas mismatch: " + key)
         base = images[task["baseline_id"]]
         diff = micro.check(base, after, task["edit"])
