@@ -95,4 +95,50 @@ class GeometryAuditTest(unittest.TestCase):
         self.plan['geometry']['entities']['frame']['roi']=[0,0,500,100]
         with self.assertRaises(ValueError):self.run_audit()
 
+class ChartGeometryTest(unittest.TestCase):
+    def setUp(self):
+        self.im = Image.new("RGBA",(100,60),(255,255,255,255))
+        self.a, self.b, self.c = (20,90,160,255), (30,120,170,255), (20,90,160,255)
+        self.im.paste(self.a,(10,20,18,48))
+        self.im.paste(self.b,(22,15,30,48))
+        self.im.paste(self.c,(40,12,48,48))
+        self.plan = {"geometry":{"entities":{
+            "a":{"roi":[8,0,14,60],"color_rgba":list(self.a)},
+            "b":{"roi":[15,0,21,60],"color_rgba":list(self.b)},
+            "c":{"roi":[36,0,20,60],"color_rgba":list(self.c)}},
+            "constraints":[
+                {"id":"a-width","type":"width_range","entity":"a","min_px":7,"max_px":9},
+                {"id":"b-width","type":"width_range","entity":"b","min_px":7,"max_px":9},
+                {"id":"single-gap","type":"horizontal_gap_range","left":"a","right":"b","min_px":3,"max_px":6},
+                {"id":"group-gap","type":"horizontal_gap_range","left":"b","right":"c","min_px":9,"max_px":12},
+                {"id":"plot","type":"contained_in","entity":"c","container_rect":[8,10,80,40]}]}}
+    def check(self):
+        return lib.measure(self.im,self.plan)
+    def test_chart_width_single_group_gap_and_containment(self):
+        r=self.check()
+        self.assertEqual(r["status"],"PASS",r["errors"])
+        self.assertEqual(r["geometry_constraints"][2]["observed"]["gap_px"],4)
+        self.assertEqual(r["geometry_constraints"][3]["observed"]["gap_px"],10)
+    def test_touching_bars_fail(self):
+        self.im.paste((255,255,255,255),(22,15,30,48))
+        self.im.paste(self.b,(18,15,26,48))
+        self.assertTrue(any("single-gap:" in e for e in self.check()["errors"]))
+    def test_overwide_bar_fails(self):
+        self.im.paste(self.a,(10,20,20,48))
+        self.assertTrue(any("a-width:" in e for e in self.check()["errors"]))
+    def test_group_gap_fails(self):
+        self.im.paste((255,255,255,255),(40,12,48,48))
+        self.im.paste(self.c,(36,12,44,48))
+        self.assertTrue(any("group-gap:" in e for e in self.check()["errors"]))
+    def test_outside_plot_fails(self):
+        self.im.paste(self.c,(40,8,48,48))
+        self.assertTrue(any("plot:" in e for e in self.check()["errors"]))
+    def test_missing_bar_fails(self):
+        self.im.paste((255,255,255,255),(40,12,48,48))
+        self.assertEqual(self.check()["status"],"FAIL")
+    def test_reversed_range_rejected(self):
+        self.plan["geometry"]["constraints"][0]["min_px"]=10
+        with self.assertRaisesRegex(ValueError,"max_px must be"):
+            self.check()
+
 if __name__=='__main__':unittest.main()
