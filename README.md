@@ -20,8 +20,8 @@
 - [高清与锁定区域保护 SKILL](skills/visual-fidelity-lock/SKILL.md)：**凡交付设计图或编辑已认可版本都必须执行**，核对真实清晰度、正确画布及无关设计冻结；[回归案例](docs/VISUAL_FIDELITY_REGRESSION.md)与[只读校验脚本](scripts/verify_ui_artifact.py)提供实际检测。
 - [复杂设计分层方法论](docs/COMPLEX_DESIGN_METHOD.md)：ANCHOR→MAP→LAYOUT→VISUAL→VERIFY 的详细操作方式。
 - [复杂设计回归案例](docs/COMPLEX_DESIGN_REGRESSION.md)：12项高风险场景，用真实设计输出检验，而非静态文档自称效果。
-- [即时模式质量门禁 V1.2](docs/INSTANT_DESIGN_QUALITY_GATE.md)：风险分层、Q0～Q3验收、失败回退；复杂设计、严格还原和交付时按需读取。
-- [即时模式设计回归用例](docs/INSTANT_DESIGN_REGRESSION.md)：VQ-01～VQ-29共29个待实测用例；VQ-15～20整合003真实反馈的连续短指令、语义反转、局部背景冻结、成对PNG可见主体/镜像、合法柔光、预览同文件回归；VQ-21～22补充局部修改时背景/主视觉保护及系统表单几何/文字基线回归；VQ-23～25补充多方案独立交付、否定造型与图表几何/业务语义门禁；VQ-26～27补充混合重设计的真实组件复用、授权范围变更及累计约束和品质回归；VQ-28～29补充多图任务身份、标注图隔离与缺陷消除证据；[批量精修检查器](scripts/audit_refinement_batch.py)核验预检计划、真实PNG及可信修复ROI。**003历史单件像素验证不等于Instant已实测通过**，不另建同义SKILL。
+- [即时模式质量门禁 V1.3](docs/INSTANT_DESIGN_QUALITY_GATE.md)：风险分层、Q0～Q3验收、失败回退；复杂设计、严格还原和交付时按需读取。
+- [即时模式设计回归用例](docs/INSTANT_DESIGN_REGRESSION.md)：VQ-01～VQ-32共32个待实测用例；VQ-15～20整合003真实反馈的连续短指令、语义反转、局部背景冻结、成对PNG可见主体/镜像、合法柔光、预览同文件回归；VQ-21～22补充局部修改时背景/主视觉保护及系统表单几何/文字基线回归；VQ-23～25补充多方案独立交付、否定造型与图表几何/业务语义门禁；VQ-26～27补充混合重设计的真实组件复用、授权范围变更及累计约束和品质回归；VQ-28～29补充多图任务身份、标注图隔离与缺陷消除证据；VQ-30～32补充设计精修与技术精修分流、专业品质对照、授权变量联动及冻结独立验收；[批量精修检查器](scripts/audit_refinement_batch.py)核验预检计划、真实PNG及可信修复ROI。**003历史单件像素验证不等于Instant已实测通过**，不另建同义SKILL。
 - [大屏设计 SKILL](skills/big-screen-design/SKILL.md)：数据驾驶舱、指挥中心、数据图表、工业监控。
 - [系统 UI 设计 SKILL](skills/system-ui-design/SKILL.md)：登录、导航、门户、工作台、表单、查询、后台。
 - **设计图聊天内直接预览交付门禁**：用户要求图片/改稿时先用当前聊天可见的图像输出展示最终图，再按需提供下载链接/ZIP，二者不能互相替代；具体执行见[共同设计公约第十章](UI_DESIGN_CONVENTION.md)、[系统 UI SKILL 第11节](skills/system-ui-design/SKILL.md)和[VQ-13～VQ-14回归](docs/INSTANT_DESIGN_REGRESSION.md)。对应 [003 通知 Issue #27](https://github.com/764052243/UI/issues/27)；仓库静态规则通过不等于用户客户端实际已看到图片。
