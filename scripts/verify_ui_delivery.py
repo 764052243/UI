@@ -204,6 +204,16 @@ def scan(root, zip_path=None):
             raise ValueError("required_frame_asset_ids must be unique nonempty strings")
         if required_frame_ids and not strict_roles:
             raise ValueError("required_frame_asset_ids needs schema_version 1.1")
+        required_material_ids = doc.get("required_material_asset_ids", [])
+        if (not isinstance(required_material_ids, list) or
+                any(not isinstance(value, str) or not value.strip() for value in required_material_ids) or
+                len(required_material_ids) != len(set(required_material_ids))):
+            raise ValueError("required_material_asset_ids must be unique nonempty strings")
+        if required_material_ids and not strict_roles:
+            raise ValueError("required_material_asset_ids needs schema_version 1.1")
+        if set(required_material_ids) & set(required_frame_ids):
+            raise ValueError("material panel and pure frame requirements must be distinct")
+        delivered_material_ids = set()
         delivered_frame_ids = set()
         report["background_strategy"] = background_strategy
         if not strict_roles:
@@ -286,8 +296,13 @@ def scan(root, zip_path=None):
                     errors.append("schema 1.1 component needs edge_policy: " + str(aid))
                 if role == "background" and source_kind == "masked":
                     errors.append("masked foreground screenshot cannot be valid full-canvas background: " + str(aid))
-                if asset.get("component_type") is not None and asset["component_type"] != "ornamental_frame":
-                    errors.append("unknown component_type; only ornamental_frame is supported: " + str(aid))
+                if asset.get("component_type") not in (None, "ornamental_frame", "material_panel"):
+                    errors.append("unknown component_type: " + str(aid))
+                if aid in required_material_ids and (role != "component" or
+                                                     asset.get("component_type") != "material_panel"):
+                    errors.append("required material asset id is not a material_panel component: " + str(aid))
+                if asset.get("component_type") == "material_panel" and role != "component":
+                    errors.append("material_panel must have component role: " + str(aid))
                 if asset.get("component_type") == "ornamental_frame" and role != "component":
                     errors.append("ornamental_frame must have component role: " + str(aid))
                 if aid in required_frame_ids and (role != "component" or
@@ -347,6 +362,50 @@ def scan(root, zip_path=None):
                                     delivered_frame_ids.add(aid)
                                 except ValueError as frame_error:
                                     errors.append(str(frame_error) + ": " + p)
+                            if asset.get("component_type") == "material_panel":
+                                try:
+                                    if alpha is None or alpha[0] != 0 or alpha[1] == 0:
+                                        raise ValueError("material_panel requires visible content and transparent exterior")
+                                    if any(key.startswith("frame_") for key in asset):
+                                        raise ValueError("material_panel cannot use pure frame metadata")
+                                    anchor = asset.get("material_anchor_px")
+                                    if (not isinstance(anchor, list) or len(anchor) != 2 or
+                                            any(type(v) is not int for v in anchor)):
+                                        raise ValueError("material_panel needs material_anchor_px [x,y] integers")
+                                    if (anchor[0] >= width or anchor[1] >= height or
+                                            anchor[0] + size[0] <= 0 or anchor[1] + size[1] <= 0):
+                                        raise ValueError("material_panel anchor lies entirely outside canvas")
+                                    linked = asset.get("material_icon_asset_ids")
+                                    if (not isinstance(linked, list) or
+                                            any(not isinstance(v, str) or not v.strip() for v in linked) or
+                                            len(linked) != len(set(linked))):
+                                        raise ValueError("material_panel needs unique material_icon_asset_ids list")
+                                    evidence = asset.get("material_exposure_screenshots")
+                                    states = ("normal", "hidden", "left", "right", "up", "down")
+                                    if not isinstance(evidence, dict) or set(evidence) != set(states):
+                                        raise ValueError("material_panel needs normal/hidden/left/right/up/down exposure screenshots")
+                                    proof = {}
+                                    fingerprints = set()
+                                    for state in states:
+                                        rel, actual = required_file(evidence[state], "material exposure " + state, ".png")
+                                        if not rel.startswith("evidence/"):
+                                            raise ValueError("material exposure screenshots must be in evidence/")
+                                        shot_size, _ = read_png(actual, "material exposure " + state)
+                                        if shot_size != (width, height):
+                                            raise ValueError("material exposure screenshot must match canvas: " + state)
+                                        with Image.open(actual) as shot:
+                                            digest = hashlib.sha256(shot.convert("RGBA").tobytes()).hexdigest()
+                                        if digest in fingerprints:
+                                            raise ValueError("material exposure screenshots duplicate pixel content: " + state)
+                                        fingerprints.add(digest)
+                                        proof[state] = {"path": rel, "pixel_sha256": digest}
+                                    report.setdefault("material_panels", {})[p] = {
+                                        "anchor_px": anchor, "exposure_screenshots": proof,
+                                        "visual_verified": False, "browser_verified": False
+                                    }
+                                    delivered_material_ids.add(aid)
+                                except ValueError as material_error:
+                                    errors.append(str(material_error) + ": " + p)
                             coverage = ((bbox[2] - bbox[0]) / rgba.width,
                                         (bbox[3] - bbox[1]) / rgba.height)
                             report["component_edges"][p]["alpha_bbox_coverage_xy"] = [
@@ -422,6 +481,20 @@ def scan(root, zip_path=None):
                                       str(asset.get("id")) + " -> " + str(icon_id))
                     elif icon.get("path") == asset.get("path"):
                         errors.append("frame-linked icon PNG must be separate from frame PNG: " + str(icon_id))
+        if strict_roles:
+            for asset in assets:
+                if not isinstance(asset, dict) or asset.get("component_type") != "material_panel":
+                    continue
+                linked = asset.get("material_icon_asset_ids")
+                if not isinstance(linked, list):
+                    continue
+                for icon_id in linked:
+                    if not isinstance(icon_id, str):
+                        continue
+                    icon = by_id.get(icon_id)
+                    if icon is None or icon.get("role") != "icon" or icon.get("path") == asset.get("path"):
+                        errors.append("material-linked icon must be an independent role=icon PNG: " +
+                                      str(asset.get("id")) + " -> " + str(icon_id))
         # A file sitting in assets/icons is still a deliverable: do not skip
         # checks by omitting it from the manifest or relabelling it as component.
         icon_folder = root / "assets" / "icons"
@@ -443,6 +516,10 @@ def scan(root, zip_path=None):
                 if fid not in delivered_frame_ids:
                     errors.append("required ornamental_frame PNG not delivered or invalid: " + fid)
             report["required_frame_asset_ids"] = required_frame_ids
+            for mid in required_material_ids:
+                if mid not in delivered_material_ids:
+                    errors.append("required material_panel PNG not delivered or invalid: " + mid)
+            report["required_material_asset_ids"] = required_material_ids
             for expected in required_roles:
                 if expected not in roles:
                     errors.append("explicitly required role not delivered: " + expected)
