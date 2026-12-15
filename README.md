@@ -10,18 +10,18 @@
 - [局部精准修改与防需求倒退 SKILL](skills/precise-local-edit/SKILL.md)：跨001/002/003通用PLE0～PLE6最小变更契约；累计保留所有未通过属性，精准限定授权范围，验证目标确实改变及非目标冻结；[PNG微变更检查器](scripts/verify_micro_edit.py)支持旧/新位置变化、错误方向和越界修改检查。**具体页面/图标返工在对应设计师任务记录中处理，不写入公共SKILL。**
 - [局部精准修改的几何测量与双门禁](docs/PRECISE_GEOMETRY_GATE.md)：003反馈反复生成图但按钮位置和边框不变时，先核对认可原始图、真实定位参照线与可执行工具能力；[可见像素几何检查器](scripts/audit_ui_geometry.py)核验边框厚度、指定参照物净空、垂直居中、比例及原图SHA，需与既有微变更差分检查共同PASS。图稿实际精修仍由获授权的003完成，未得到用户真实原图及候选时000不冒称已修复。
 - [共用需求理解 SKILL](skills/design-requirement-understanding/SKILL.md)：001/002/003 都需先定位用户指代、反馈问题、变更维度和验收边界。
-- [复杂设计分层 SKILL（Instant 优先）](skills/complex-design-instant/SKILL.md)：多参考图、多页面、多状态、严格还原、复杂大屏及连续纠错时加载；把复杂任务拆成可验收阶段。
+- [复杂设计分层 SKILL（Instant 优先）](skills/complex-design-instant/SKILL.md)：多参考图、多页面、多状态、严格还原、复杂大屏及连续纠错时加载；把复杂任务拆成可验收阶段。**若已明确后续需要切图/独立PNG/HTML/ZIP，在正式效果图前增加资产先行计划，最终视觉稿由实际资产复合生成。**
 - [整体装饰边框PNG与HTML叠层门禁](docs/ORNAMENTAL_FRAME_ASSET_QA.md)：原稿中具有切角、明暗过渡、金属高光及四边连续结构的面板框应按完整视觉单元切`assets/components/frame_*.png`，不得直接用普通CSS `border`替代；仍保留CSS用于简单规则描边。[交付检查器](scripts/verify_ui_delivery.py)支持`ornamental_frame`**纯边框PNG不带背景色、不带图标**，图标另交独立透明PNG；检测窄周边带外Alpha必须为0、框/图标文件分离、完整四边四角、资源引用和9-slice参数；**面板内大范围金属反射/漫射光不能因纯边框而删除**，复杂效果独立`effect_*.png`或等价CSS，实际HTML通过[局部光影亮度保留ROI检查](scripts/verify_visual_reconstruction.py)与人工原图对照。
 - **完整连续材质组件及独立背景显露验收**：固定形体的边缘/玻璃/光影确需保持整体时，按[语义切图SKILL](skills/semantic-asset-export/SKILL.md)分流`material_panel`（非纯框）；纯框与独立图标仍遵守FBG规则。交付检查器校验声明、锚点、透明PNG、独立图标和原位/隐藏/四向移动截图文件，实际浏览器背景显露与材质金样逐ROI仍须人工验收。
 - [图标原图色彩、脏黑描边和HTML可见主体居中专项](docs/COLOR_FIDELITY_HTML_ALIGNMENT.md)：新增CF0～CF7和CR-01～CR-12；[颜色与DOM视觉中心检查器](scripts/audit_color_layout.py)、[真实浏览器PNG Alpha与slot几何采集脚本](scripts/capture_ui_alignment.js)，防止“PNG很高清但色彩发灰/破败、CSS框居中但图形偏心”。
 - [立体底座光晕裁断与黑边专项验收](docs/VISUAL_UNIT_GLOW_REGRESSION.md)：针对底部业务完整视觉单元的真实角度、暗色实体侧壁、外发光安全边、错位和金样ROI差异；[图层复合与原图ROI检查器](scripts/audit_visual_unit_composite.py)需要同视口原图与隐藏目标图层的浏览器underlay，不再用全页RGB均值掩盖底部错误。
 - [无PSD高清切图与重建 SKILL](skills/source-free-hd-reconstruction/SKILL.md)：仅有合成图/低清截图、没有PSD/3D源层时**必须执行**，SVG精确重绘、程序化立体重建、从可编辑源导出高清PNG并与认可金样验收；**不能因为没有Photoshop停止制作**。[重建资源结构验证](scripts/verify_reconstruction_assets.py)、[无PSD高清重建12项回归](docs/NO_PSD_HD_RECONSTRUCTION_REGRESSION.md)。
 - [Photoshop级精细切图与完整视觉单元 SKILL](skills/photoshop-grade-asset-extraction/SKILL.md)：用户指出图形只剩半截、底托分离后缺上方图标、PNG不清晰/毛边时强制加载；优先PSD/PSB/矢量/3D源层非破坏导出，不能把小图插值放大冒充高清。配套[原生像素与组合完整性检查器](scripts/audit_cutout_source_quality.py)、[真实底托测量与回归](docs/PS_CUTOUT_REGRESSION.md)、[软阴影完整范围与复合无缝检查器](scripts/audit_soft_shadow_preservation.py)。**此SKILL是工作流程，不等于已连接Photoshop编辑器。**
-- [语义切图、PNG资源与HTML交付 SKILL](skills/semantic-asset-export/SKILL.md)：要求切图、透明图标、独立背景、HTML/ZIP时必读；禁止矩形截图冒充素材。[交付契约](docs/SEMANTIC_SLICING_DELIVERY.md)、[资产是否需要PNG、背景与毛边专项](docs/ASSET_ROLE_AND_EDGE_QA.md)、[PNG边缘诊断与三底色预览](scripts/audit_asset_edges.py)、[SL回归案例](docs/SEMANTIC_SLICING_REGRESSION.md)、[逐图标紧裁/居中标准](docs/ICON_ASSET_ALIGNMENT.md)、[非破坏性图标检查与归一化工具](scripts/normalize_ui_icons.py)、[金样视觉一致性与RV回归](docs/ASSET_FIDELITY_REGRESSION.md)、[静态验证器](scripts/verify_ui_delivery.py)、[实际HTML截图差异检测](scripts/verify_visual_reconstruction.py)。
+- [语义切图、PNG资源与HTML交付 SKILL](skills/semantic-asset-export/SKILL.md)：用户要求切图、透明图标、独立背景、HTML/ZIP，**或明确本轮新设计完成后还要切图/实现HTML时，必须在正式效果图制作前读取**；先规划可分离资产并保留源、共同画布/锚点，再由实际资产复合形成正式金样；禁止先做扁平最终图再假称无损分层或用矩形截图冒充素材。[交付契约](docs/SEMANTIC_SLICING_DELIVERY.md)、[资产是否需要PNG、背景与毛边专项](docs/ASSET_ROLE_AND_EDGE_QA.md)、[PNG边缘诊断与三底色预览](scripts/audit_asset_edges.py)、[SL回归案例（含SL-22设计与切图一体化）](docs/SEMANTIC_SLICING_REGRESSION.md)、[逐图标紧裁/居中标准](docs/ICON_ASSET_ALIGNMENT.md)、[非破坏性图标检查与归一化工具](scripts/normalize_ui_icons.py)、[金样视觉一致性与RV回归](docs/ASSET_FIDELITY_REGRESSION.md)、[静态验证器](scripts/verify_ui_delivery.py)、[实际HTML截图差异检测](scripts/verify_visual_reconstruction.py)。
 - [高清与锁定区域保护 SKILL](skills/visual-fidelity-lock/SKILL.md)：**凡交付设计图或编辑已认可版本都必须执行**，核对真实清晰度、正确画布及无关设计冻结；[回归案例](docs/VISUAL_FIDELITY_REGRESSION.md)与[只读校验脚本](scripts/verify_ui_artifact.py)提供实际检测。
 - [复杂设计分层方法论](docs/COMPLEX_DESIGN_METHOD.md)：ANCHOR→MAP→LAYOUT→VISUAL→VERIFY 的详细操作方式。
-- [复杂设计回归案例](docs/COMPLEX_DESIGN_REGRESSION.md)：12项高风险场景，用真实设计输出检验，而非静态文档自称效果。
-- [即时模式质量门禁 V1.6](docs/INSTANT_DESIGN_QUALITY_GATE.md)：风险分层、Q0～Q3验收、失败回退；复杂设计、严格还原和交付时按需读取。
+- [复杂设计回归案例](docs/COMPLEX_DESIGN_REGRESSION.md)：13项高风险场景，用真实设计输出检验，而非静态文档自称效果。
+- [即时模式质量门禁 V1.7](docs/INSTANT_DESIGN_QUALITY_GATE.md)：风险分层、Q0～Q3验收、失败回退；复杂设计、严格还原和交付时按需读取。
 - [即时模式设计回归用例](docs/INSTANT_DESIGN_REGRESSION.md)：VQ-01～VQ-32共32个待实测用例；VQ-15～20整合003真实反馈的连续短指令、语义反转、局部背景冻结、成对PNG可见主体/镜像、合法柔光、预览同文件回归；VQ-21～22补充局部修改时背景/主视觉保护及系统表单几何/文字基线回归；VQ-23～25覆盖单张编号批量预览、选定成图/局部修改、独立成品例外、否定造型及图表几何/业务语义门禁；VQ-26～27补充混合重设计的真实组件复用、授权范围变更及累计约束和品质回归；VQ-28～29补充多图任务身份、标注图隔离与缺陷消除证据；VQ-30～32覆盖设计精修与技术精修分流、品质对照、授权联动及冻结；VQ-24/27/30～32含重复失败的隔离、真实负例对照及同题回归要求；[批量精修检查器](scripts/audit_refinement_batch.py)核验预检计划、真实PNG及可信修复ROI。**003历史单件像素验证不等于Instant已实测通过**，不另建同义SKILL。
 - [大屏设计 SKILL](skills/big-screen-design/SKILL.md)：数据驾驶舱、指挥中心、数据图表、工业监控。
 - [系统 UI 设计 SKILL](skills/system-ui-design/SKILL.md)：登录、导航、门户、工作台、表单、查询、后台。
@@ -52,9 +52,9 @@
 
 | 本轮设计任务 | 执行路径（可组合） |
 |---|---|
-| 新设计、获授权区域设计精修/重设计 | 专业SKILL主导；允许授权区内造型、配色关系、材质、排版等必要变量联动，不把像素检查或最小局部修改当设计方法 |
+| 新设计、获授权区域设计精修/重设计 | 专业SKILL主导；允许授权区内造型、配色关系、材质、排版等必要变量联动，不把像素检查或最小局部修改当设计方法；若已知后续切图/HTML，先读取语义切图SKILL并完成资产先行计划，再制作正式效果图 |
 | 明确单属性修改、技术缺陷、精确几何或严格保留局部 | 精准局部修改SKILL及实际适用工具；保护其他属性与区域 |
-| 严格1:1、语义切图/源码、原生资产缺陷 | 按相应专项SKILL和证据门禁，不将专项要求泛化到自主设计 |
+| 严格1:1、语义切图/源码、原生资产缺陷 | 按相应专项SKILL和证据门禁；新设计明确后续切图时在正式图前做资产计划，不将专项要求泛化到无切图需求的自主设计 |
 | 批量成图（任意数量、风格/方案/页面/组件） | 一次制作单张编号预览总图；N=5默认六格：01～05等大设计图＋第六格五条对应设计提示；任选编号可原样独立输出或指定局部修改，按[共同公约第十章第3节](UI_DESIGN_CONVENTION.md)与复杂设计/高清保护SKILL执行；明确独立最终成品要求仍独立交付 |
 | 连续纠错、多参考或其他复杂约束 | 加载复杂设计分层SKILL，复用同一任务卡；失败隔离和真实方案比较 |
 | 实际图稿交付/认可稿修改 | 高清与锁定区域保护SKILL必执行；Q0～Q3按交付/风险核验，缺证据不称通过；只在命中专项时执行专项检查 |
