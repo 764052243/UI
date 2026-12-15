@@ -361,6 +361,18 @@ class SemanticDeliveryTests(unittest.TestCase):
         self.write_manifest()
         self.assertTrue(any("anchor lies entirely outside canvas" in e for e in self.scan()["errors"]))
 
+    def test_material_panel_opaque_exterior_rejected(self):
+        self.add_material_panel()
+        Image.new("RGB", (24, 24), (20, 30, 40)).save(self.root / "assets/components/platform.png")
+        self.assertTrue(any("transparent exterior" in e for e in self.scan()["errors"]))
+
+    def test_material_panel_exposure_screenshot_cannot_be_page_content(self):
+        self.add_material_panel()
+        page = self.root / "index.html"
+        page.write_text(page.read_text(encoding="utf-8").replace(
+            "</body>", '<img src="evidence/normal.png"></body>'), encoding="utf-8")
+        self.assertTrue(any("exposure screenshot used as page content" in e for e in self.scan()["errors"]))
+
     def test_material_panel_missing_direction_rejected(self):
         panel = self.add_material_panel()
         del panel["material_exposure_screenshots"]["down"]
