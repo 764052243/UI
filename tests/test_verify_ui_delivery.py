@@ -292,6 +292,81 @@ class SemanticDeliveryTests(unittest.TestCase):
         self.manifest["required_frame_asset_ids"] = ["panel-frame"]
         self.write_manifest()
 
+    def add_material_panel(self):
+        self.enable_v11("css")
+        self.add_component()
+        panel = self.manifest["assets"][-1]
+        panel.update({
+            "component_type": "material_panel",
+            "material_anchor_px": [4, 0],
+            "material_icon_asset_ids": ["nav"],
+            "material_exposure_screenshots": {}
+        })
+        self.manifest["required_material_asset_ids"] = ["platform"]
+        (self.root / "evidence").mkdir(exist_ok=True)
+        # Synthetic fixtures only: not screenshots from a real browser.
+        for index, state in enumerate(("normal", "hidden", "left", "right", "up", "down")):
+            path = "evidence/" + state + ".png"
+            Image.new("RGBA", (32, 24), (index * 20, 25, 60, 255)).save(self.root / path)
+            panel["material_exposure_screenshots"][state] = path
+        self.write_manifest()
+        return panel
+
+    def test_material_panel_with_interior_alpha_and_exposure_evidence(self):
+        self.add_material_panel()
+        result = self.scan()
+        self.assertEqual(result["status"], "PASS", result["errors"])
+        panel = result["material_panels"]["assets/components/platform.png"]
+        self.assertFalse(panel["visual_verified"])
+        self.assertFalse(panel["browser_verified"])
+
+    def test_material_panel_missing_hidden_screenshot_rejected(self):
+        panel = self.add_material_panel()
+        (self.root / panel["material_exposure_screenshots"]["hidden"]).unlink()
+        self.assertEqual(self.scan()["status"], "FAIL")
+
+    def test_material_panel_wrong_size_exposure_screenshot_rejected(self):
+        panel = self.add_material_panel()
+        Image.new("RGB", (31, 24)).save(self.root / panel["material_exposure_screenshots"]["left"])
+        self.assertTrue(any("screenshot must match canvas" in e for e in self.scan()["errors"]))
+
+    def test_material_panel_duplicate_exposure_pixels_rejected(self):
+        panel = self.add_material_panel()
+        shots = panel["material_exposure_screenshots"]
+        (self.root / shots["right"]).write_bytes((self.root / shots["left"]).read_bytes())
+        self.assertTrue(any("duplicate pixel content" in e for e in self.scan()["errors"]))
+
+    def test_material_panel_required_role_cannot_be_generic(self):
+        panel = self.add_material_panel()
+        del panel["component_type"]
+        self.write_manifest()
+        self.assertTrue(any("not a material_panel component" in e for e in self.scan()["errors"]))
+
+    def test_material_panel_cannot_replace_required_pure_frame(self):
+        panel = self.add_material_panel()
+        self.manifest["required_material_asset_ids"] = []
+        self.manifest["required_frame_asset_ids"] = ["platform"]
+        self.write_manifest()
+        self.assertTrue(any("not an ornamental_frame component" in e for e in self.scan()["errors"]))
+
+    def test_material_panel_requires_independent_icon(self):
+        panel = self.add_material_panel()
+        panel["material_icon_asset_ids"] = ["platform"]
+        self.write_manifest()
+        self.assertTrue(any("material-linked icon must be an independent" in e for e in self.scan()["errors"]))
+
+    def test_material_panel_invalid_anchor_rejected(self):
+        panel = self.add_material_panel()
+        panel["material_anchor_px"] = [32, 0]
+        self.write_manifest()
+        self.assertTrue(any("anchor lies entirely outside canvas" in e for e in self.scan()["errors"]))
+
+    def test_material_panel_missing_direction_rejected(self):
+        panel = self.add_material_panel()
+        del panel["material_exposure_screenshots"]["down"]
+        self.write_manifest()
+        self.assertTrue(any("normal/hidden/left/right/up/down" in e for e in self.scan()["errors"]))
+
     def test_v11_real_frame_png_with_transparent_interior_passes(self):
         self.add_ornamental_frame()
         result = self.scan()
