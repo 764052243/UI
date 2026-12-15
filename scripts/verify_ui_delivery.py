@@ -539,6 +539,10 @@ def scan(root, zip_path=None):
                 errors.append("asset not referenced by HTML/CSS/JS: " + p)
         if preview_path in refs:
             errors.append("preview used as page content/background: " + preview_path)
+        for panel in report.get("material_panels", {}).values():
+            for shot in panel["exposure_screenshots"].values():
+                if shot["path"] in refs:
+                    errors.append("material exposure screenshot used as page content/background: " + shot["path"])
         if not asset_paths.intersection(refs):
             errors.append("no actual semantic assets referenced")
         report["referenced_assets"] = sorted(asset_paths.intersection(refs))
