@@ -1,0 +1,121 @@
+{
+  "batch": "20261225-reupload",
+  "archive_date": "2026-12-28",
+  "source": "用户重传的十张 WebP 原件；2026-12-28 明确要求上传供其他员工学习",
+  "base_commit": "270c8984dfa6be99712a2a14d00b06fd4cb63197",
+  "scope": "仅原图共享；不修改主干、旧案例记录、协同分支或业务代码",
+  "previous_batch_exact_matches": 7,
+  "additional_or_changed": 3,
+  "files": [
+    {
+      "id": "01",
+      "name": "04_子系统数据查询页_V2.webp",
+      "width": 1760,
+      "height": 990,
+      "bytes": 88246,
+      "sha256": "cf5b809e489182b9c12559b909839fbf1e3259ffc41bc07fcd35f0692b68bf21",
+      "git_blob": "57aa280cced82b2f4bb37dbe7ea08c239a167f13",
+      "note": "原批01一致；高密度查询与表格排版",
+      "approval_status": "原批认可且字节一致"
+    },
+    {
+      "id": "02",
+      "name": "03_子系统工作台首页_V2.webp",
+      "width": 1760,
+      "height": 990,
+      "bytes": 40268,
+      "sha256": "d86ea8e25a997fe2cc3c3170039371832b3a0ee221edc4764fd7f3fbf8ea5832",
+      "git_blob": "f5267b15de8a1b618968b1854809f11a07f852cc",
+      "note": "原批02一致；低装饰工作台、信息组织",
+      "approval_status": "原批认可且字节一致"
+    },
+    {
+      "id": "03",
+      "name": "应用画廊导航.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 50864,
+      "sha256": "e9e4eb496c594cbca472498b451a30cd4eda95f5ffa6e67f79569a1c5b6ba30b",
+      "git_blob": "3f3a4cb1856d2fcdd8d97969df3039e35b693618",
+      "note": "原批03一致；编辑式导航及色块层级",
+      "approval_status": "原批认可且字节一致"
+    },
+    {
+      "id": "04",
+      "name": "登录页.webp",
+      "width": 1670,
+      "height": 942,
+      "bytes": 33626,
+      "sha256": "f7bbeb492841fe991b0a2ac8649a149fe4c7176b54c851317525c3e9b28fbfab",
+      "git_blob": "a74f29bebeef10b55a0df74e6cb19e03348def74",
+      "note": "原批04一致；品牌与认证区",
+      "approval_status": "原批认可且字节一致"
+    },
+    {
+      "id": "05",
+      "name": "首页.webp",
+      "width": 1671,
+      "height": 941,
+      "bytes": 68066,
+      "sha256": "59d81291ce47397c6975da4b6e01149861fefb8d3a4fd5db2aec8dbb51b1c30a",
+      "git_blob": "916dda9a87e2e4bc42fc2335578f495f8d413bc6",
+      "note": "原批05一致；工作台布局、深浅对比",
+      "approval_status": "原批认可且字节一致"
+    },
+    {
+      "id": "06",
+      "name": "鲜明色块风数据应用仪表盘-3.webp",
+      "width": 1789,
+      "height": 879,
+      "bytes": 113296,
+      "sha256": "a029ee46828926f4033e3fae45bc103ed0b7145b62338b4bb34cdd751fe3df66",
+      "git_blob": "62cf404d18f976818a9121cc1416788724e2f5a3",
+      "note": "原批06一致；浅色微拟物与业务图表",
+      "approval_status": "原批认可且字节一致"
+    },
+    {
+      "id": "07",
+      "name": "鲜明色块风数据应用仪表盘-1.webp",
+      "width": 1790,
+      "height": 879,
+      "bytes": 104724,
+      "sha256": "89163f323c7e4ab8c8f289cc0d58c1827725b0f5c69d33e02c733e7545dbc371",
+      "git_blob": "e94d31763121cd37afdae9c3a9fa795fadffa69f",
+      "note": "原批07一致；强色块、轻斜切造型",
+      "approval_status": "原批认可且字节一致"
+    },
+    {
+      "id": "08-R",
+      "name": "数据应用操作面板界面.webp",
+      "width": 1755,
+      "height": 896,
+      "bytes": 72266,
+      "sha256": "07f23528ba3c3efb87c02e9ff14f75a21cb658a5a3de2163b2cc952c377808c5",
+      "git_blob": "864a79c841e472b22f37d9e7f88faed64502a1b5",
+      "note": "本次重传版本，与原批08字节不同；横向流程、右侧快捷入口",
+      "approval_status": "本次获准共享，独立版本的历史认可范围待核验"
+    },
+    {
+      "id": "09-R",
+      "name": "数据应用操作面板流程总览-1.webp",
+      "width": 1754,
+      "height": 896,
+      "bytes": 75932,
+      "sha256": "7f40dad9d922da83a77e12ada78f9ef1f269510f63ea9dafb5b46650bb960023",
+      "git_blob": "a32948639e3b8fb4682ea044348106328e7ec194",
+      "note": "本次重传版本，与原批09字节不同；阶梯式流程",
+      "approval_status": "本次获准共享，独立版本的历史认可范围待核验"
+    },
+    {
+      "id": "10-N",
+      "name": "深蓝玻璃质感登录界面.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 59892,
+      "sha256": "773aa2d6f4e7cc26e255e93643a548b113e6ad6a12e107ae7a78b944199a736c",
+      "git_blob": "61b6c4a789bec77b8399c3f42d2c559b639fed8b",
+      "note": "新增共享参考；流动背景、透明玻璃与认证面板",
+      "approval_status": "本次获准共享，独立版本的历史认可范围待核验"
+    }
+  ]
+}
