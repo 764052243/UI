@@ -30,13 +30,13 @@
 | 设计身份 | 预览批次/选中分区、页面版本、认可基线来源与可追溯身份 |
 | 画布 | 原生宽高、比例、DPR/导出密度、色彩环境 |
 | 资产 | 唯一ID、background/icon/component/material_panel/ornamental_frame/effect/DOM等语义角色 |
-| 来源 | 可编辑源文件路径与SHA/版本、源图层或矢量/程序化/CSS/DOM制作方法；实际PNG来源按layer_export/masked/reconstructed如实标注 |
+| 来源 | 可编辑源文件路径与SHA/版本、原生分层源或像素级保真/条件性矢量·程序化/CSS/DOM制作方法；实际PNG来源按layer_export/masked/reconstructed如实标注，并在重建计划中写真实method与native_input_px |
 | 几何 | 原生bounds、共同锚点、offset、z-order、目标导出尺寸和透明边缘策略 |
 | 复合 | 目标HTML/CSS/DOM位置、实际引用关系、需要逐ROI对照的可见区域 |
 
 先取得或制作可追溯的独立资产，再在同一坐标系中复合形成正式效果图；用户明确要求HTML时，正式图必须与HTML使用的资产和DOM渲染对应。用户选定的预览设计是视觉方向基线，分层不得改变其构图、比例、配色、材质或业务内容。背景必须作为全幅独立层并可显露（简单底色/渐变由CSS实现，只有确需图像或用户明确要求PNG时才导出背景PNG）；完整材质、纯边框、光效和图标按既有角色规则分别判断，不能为凑PNG拆出DOM文字/控件，也不能把实时折射背景烘焙进固定组件后冒充可移动源层。
 
-工具只能生成扁平图或无法提供真实独立源时，应在正式出图前说明限制，优先改用可编辑图层、SVG/程序化2D/3D、CSS/DOM或真正独立资产制作。只有扁平图时按保真重建标记来源及不可逆区域，不得声称原生无损分离；严格1:1证据不足就标未达1:1。
+工具只能生成扁平图或无法提供真实独立源时，应在正式出图前说明限制，优先改用原生分层源或真正独立资产制作。只有扁平图/低清位图时按[无PSD高清重建SKILL](../skills/source-free-hd-reconstruction/SKILL.md) §1.1像素级保真路线在原像素上限内修复并标记来源及不可逆区域，不得宣称原生无损分离或插值高清；矢量/程序化重建仅为条件候选，须用户允许且不劣于原图。严格1:1证据不足就标未达1:1，脚本PASS不替代视觉验收。
 
 ## 二、最简资源清单 asset-manifest.json
 
@@ -77,7 +77,7 @@
 - `background_strategy: "image"`：只有不可替代图像背景或用户明确要求背景PNG时使用；此时必须交全画布、无透明洞的真正背景PNG。需要PNG但纯色背景的情况，应在`required_asset_roles`中记录用户明确的背景要求。
 - **整体装饰面板框专用**：复杂渐变明暗、切角、四边连贯的完整面板框不是CSS普通`border`。在1.1清单的`required_frame_asset_ids`登记确需PNG的每个面板框ID；对应资源填写`role:component`、`component_type:ornamental_frame`、`frame_inner_rect:[x0,y0,x1,y1]`、`frame_render_strategy:fixed_overlay|nine_slice`。9-slice需补`frame_slice_px:[top,right,bottom,left]`。边框PNG只能保留四周完整边线、切角与光晕，**不可带任何面板背景色、顶部背景条或图标**。必须额外填写`frame_perimeter_px`（非周边透明）和`frame_icon_asset_ids`（关联的独立图标ID，若无则`[]`），图标逐一声明`role:icon`并输出不同的透明PNG；内容背景由CSS或独立背景负责，文字图表由DOM负责。**若认可原图还存在超出纯边框的复杂标题反光/大范围材质光效，应另交可复合的独立透明`assets/components/effect_*.png`（或等价CSS），并用真实浏览器局部光效ROI检查，不能为了纯框和图标分离将其删除**。详见[FBG0～FBG6纯边框与图标分离验收](ORNAMENTAL_FRAME_ASSET_QA.md)。
 - **完整材质组件专用（schema 1.1）**：按语义切图SKILL的分流条件明确记录`required_material_asset_ids`（需完整合并的组件ID，不与`required_frame_asset_ids`重叠）。对应资产填写`role:component`、`component_type:material_panel`、`material_anchor_px:[x,y]`（PNG画布左上角在金样原生像素坐标系的锚点，负值仅在真实外溢时允许）、`material_icon_asset_ids`（独立icon ID数组，无图标填`[]`）、`material_exposure_screenshots`对象（`normal/hidden/left/right/up/down`六个键，值为`evidence/`下真实同原生画布尺寸的PNG路径）。沿用`source_kind/reason_png/edge_policy`，记录实际移动前后DOM框和位移依据。不可填写`frame_*`字段，不可通过换类型替代必需纯框。交付检查器只检查存在、解码、尺寸、不同像素内容、角色和锚点声明合法；不证明真实浏览器动作、图层语义、实际坐标或背景视觉完整。实际显露图与原位ROI及三底色人工验收为必需证据。
-- `source_kind`：每张PNG记录`layer_export / masked / reconstructed`；背景若仅从合成截图蒙版抠取不能直接签收；仍需源层或高保真重建与人工核对。
+- `source_kind`：每张PNG记录`layer_export / masked / reconstructed`；背景若仅从合成截图蒙版抠取不能直接签收；仍需源层或高保真重建与人工核对。像素级保真路线在重建计划中写`method: pixel_restoration`、`native_input_px`与`pixel_fidelity_mode`，不得伪填`layer_export`或用低清插值冒称原生高清。
 - `reason_png`：每张PNG需要具体说明为什么不能稳定用DOM/CSS复现；不能按素材数量交差。复杂组件还需`edge_policy: "closed"`或有金样依据的`"intentional_bleed"`。
 - 需要交PNG背景的用户明确要求应写进`required_asset_roles: ["background"]`，不得因为CSS方案方便而遗漏。
 - 优先阅读[资产裁切角色与边缘质量](ASSET_ROLE_AND_EDGE_QA.md)，对可复用3D底托去重，检查中央地图与底座是否完整；文件名含`masked`不代表遮罩已经正确。
