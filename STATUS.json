@@ -2,10 +2,10 @@
   "agent_id": "099",
   "repository": "764052243/UI",
   "main_branch": "main",
-  "task": "修订精研参考稿跟随、业务区装饰隔离和整屏工艺，明确按 PR 当前版本读取。",
+  "task": "按用户要求移除独立精研技能及可选入口，撤回 PR #73，不进入集成。",
   "feature_branch": "feature/099/workbuddy-ui-proof",
   "base_main": "670a10490fb5dc4ed9601e34d69c13d4acc8bf3b",
-  "latest_feature_commit": "39d1d01e6933a6c17325e3c02e9b58931e137169",
+  "latest_feature_commit": "27d6c95862768bef1d809a3e865ed4d9a03f3239",
   "affected_paths": [
     "skills/workbuddy-ui-proof/",
     "README.md"
@@ -22,19 +22,21 @@
   "state": "developing",
   "merge_ready": false,
   "risk_notes": [
-    "正在复核明确指定参考稿时的构图、视觉细节和密度要求，需核对最新 PR 读取方式。"
+    "PR #73 已关闭，未合并。仅在本次独立功能分支撤销该技能的全部增量，原有技能和主干不变。"
   ],
-  "updated_at": "2026-12-31T02:52:44Z",
+  "updated_at": "2026-12-31T06:58:32Z",
   "pr": "https://github.com/764052243/UI/pull/73",
   "verification": {
-    "prior_commit": "39d1d01e6933a6c17325e3c02e9b58931e137169"
+    "pr_status": "closed, unmerged",
+    "main_checked": "257c0bc9d7b1a45c19b54522e4905cf145928440",
+    "scope": "主干技能目录及 README 均无精研入口，功能分支与基点仅相差该技能五个文件与 README 两行。"
   },
   "rules": {
     "branch": "main",
     "commit": "87c85f2194f31cd322d6b3f935bbce54e42c4944",
     "public_blob": "62e26f6ef28ba2ec51a3d622f80b6ada67320d3e",
     "private_blob": "6b3da59b8011c83a56aeb833e0582fadf65b20ad",
-    "starting_status_blob": "914f52a18d47ccb7ecdc5e7d70fa4541162e471b",
+    "starting_status_blob": "b2ac8a697e6137146da7433e9d5efbd7adb60d53",
     "skill_blobs": {
       "workutil-development-quality@1.0.2": "fef7abe55ce9d3a3ad1965a63dc75d6fda726cca",
       "skills/design-requirement-understanding/SKILL.md": "6b007ab6c204760356c21782fd62ef19d8088077",
@@ -42,15 +44,15 @@
       "skills/precise-local-edit/SKILL.md": "7dd60866441e6cb88b11cc497fb266cdcfc30e87",
       "skills/semantic-asset-export/SKILL.md": "7c82ed02d5b2d172e9c02e3d9241ce7db6f66fcf"
     },
-    "applied": "在原功能分支续交独立技能，按业务页信息架构约束度分流，视觉与首屏容量独立验收。"
+    "applied": "仅在本人原功能分支清除已撤回的实验技能及其 README 入口，保留历史，不提交集成。"
   },
   "iteration": {
-    "base": "39d1d01e6933a6c17325e3c02e9b58931e137169",
-    "policy_commit": "87c85f2194f31cd322d6b3f935bbce54e42c4944",
+    "base": "27d6c95862768bef1d809a3e865ed4d9a03f3239",
+    "policy_commit": "257c0bc9d7b1a45c19b54522e4905cf145928440",
     "paths": [
-      "skills/workbuddy-ui-proof/SKILL.md",
-      "skills/workbuddy-ui-proof/references/compare.md"
+      "skills/workbuddy-ui-proof/",
+      "README.md"
     ],
-    "purpose": "修订独立精研技能及同题试用指令，排除使用旧稿固定装饰栏、以整屏背景替代产品设计的问题。"
+    "purpose": "按用户要求移除独立精研技能及可选入口，撤回 PR #73，不进入集成。"
   }
 }
