@@ -1,0 +1,28 @@
+{
+  "agent_id": "099",
+  "repository": "764052243/UI",
+  "main_branch": "main",
+  "task": "提交按「启用精研」点名使用的独立 WorkBuddy UI 技能，供设计、精修和切图对照。",
+  "feature_branch": "feature/099/workbuddy-ui-proof",
+  "base_main": "670a10490fb5dc4ed9601e34d69c13d4acc8bf3b",
+  "latest_feature_commit": "670a10490fb5dc4ed9601e34d69c13d4acc8bf3b",
+  "affected_paths": [
+    "skills/workbuddy-ui-proof/",
+    "README.md"
+  ],
+  "shared_files": [
+    "README.md"
+  ],
+  "api_changes": false,
+  "database_changes": false,
+  "config_changes": [
+    "skills/workbuddy-ui-proof/agents/openai.yaml"
+  ],
+  "depends_on": [],
+  "state": "developing",
+  "merge_ready": false,
+  "risk_notes": [
+    "待核对独立技能及显式触发路径，待提交 PR。"
+  ],
+  "updated_at": "2026-12-31T01:05:29Z"
+}
