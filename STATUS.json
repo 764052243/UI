@@ -2,7 +2,7 @@
   "agent_id": "099",
   "repository": "764052243/UI",
   "main_branch": "main",
-  "task": "提交按「启用精研」点名使用的独立 WorkBuddy UI 技能，供设计、精修和切图对照。",
+  "task": "按工作台实图反馈修订精研，限制装饰区域并核查首屏业务容量，续交 PR #73。",
   "feature_branch": "feature/099/workbuddy-ui-proof",
   "base_main": "670a10490fb5dc4ed9601e34d69c13d4acc8bf3b",
   "latest_feature_commit": "97138cb01492fdc9b9ae3f306e08f38808a5e392",
@@ -19,23 +19,20 @@
     "skills/workbuddy-ui-proof/agents/openai.yaml"
   ],
   "depends_on": [],
-  "state": "ready_for_integration",
-  "merge_ready": true,
+  "state": "developing",
+  "merge_ready": false,
   "risk_notes": [
-    "缺少 PyYAML，已检查字段及结构。WorkBuddy 真实会话路由和样稿观感待实测。",
-    "本次按用户指定编号 099 登记，员工代次未核验。主干保护详情接口返回 403，合并前由授权协调员复核规则和必要检查。"
+    "待完成工作台对照回归与新提交核对。"
   ],
-  "updated_at": "2026-12-31T01:12:13Z",
+  "updated_at": "2026-12-31T02:14:58Z",
   "pr": "https://github.com/764052243/UI/pull/73",
   "verification": {
-    "scope": "仅独立技能目录内五个文件、README.md 的条件入口。逐文件远端回读及 PR 路径核对通过。",
-    "tests": [
+    "prior_commit": "97138cb01492fdc9b9ae3f306e08f38808a5e392",
+    "prior_tests": [
       "UI099-01 | 099 | 本地单独命令，文件、链接、语法及显式调用策略检查 | 通过，退出码 0",
       "UI099-02 | 099 | 本地 Python 和 Pillow，16 项精修与切图模拟用例 | 全部符合预期，测试驱动退出码 0",
       "UI099-03 | 099 | 独立阅读模拟九种请求，含否定、询问、引用与换任务 | 与预期路由一致，单发口令的下一任务范围见技能正文"
-    ],
-    "ci": "NOT_RUN，工作流路径不匹配，当前检查数为 0",
-    "results": "https://github.com/764052243/UI/pull/73"
+    ]
   },
   "rules": {
     "branch": "main",
@@ -51,5 +48,13 @@
       "skills/semantic-asset-export/SKILL.md": "7c82ed02d5b2d172e9c02e3d9241ce7db6f66fcf"
     },
     "applied": "独立分支交付、按需路由、原技能保护、对照验收与只读检查。"
+  },
+  "iteration": {
+    "base": "97138cb01492fdc9b9ae3f306e08f38808a5e392",
+    "policy_commit": "87c85f2194f31cd322d6b3f935bbce54e42c4944",
+    "paths": [
+      "skills/workbuddy-ui-proof/SKILL.md"
+    ],
+    "purpose": "仅修订精研技能，保留原有技能及显式触发入口。"
   }
 }
