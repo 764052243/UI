@@ -5,7 +5,7 @@
   "task": "按工作台实图反馈修订精研，限制装饰区域并核查首屏业务容量，续交 PR #73。",
   "feature_branch": "feature/099/workbuddy-ui-proof",
   "base_main": "670a10490fb5dc4ed9601e34d69c13d4acc8bf3b",
-  "latest_feature_commit": "97138cb01492fdc9b9ae3f306e08f38808a5e392",
+  "latest_feature_commit": "39d1d01e6933a6c17325e3c02e9b58931e137169",
   "affected_paths": [
     "skills/workbuddy-ui-proof/",
     "README.md"
@@ -19,35 +19,37 @@
     "skills/workbuddy-ui-proof/agents/openai.yaml"
   ],
   "depends_on": [],
-  "state": "developing",
-  "merge_ready": false,
+  "state": "ready_for_integration",
+  "merge_ready": true,
   "risk_notes": [
-    "待完成工作台对照回归与新提交核对。"
+    "WorkBuddy 真机出图与用户审美验收待验证。独立试读采用尺寸推演。",
+    "主干较初始基线更新，集成前由有权协调员复核目标分支、分支保护与必要检查。身份代次未核验，未运行依赖 PyYAML 的校验器。"
   ],
-  "updated_at": "2026-12-31T02:14:58Z",
+  "updated_at": "2026-12-31T02:20:39Z",
   "pr": "https://github.com/764052243/UI/pull/73",
   "verification": {
-    "prior_commit": "97138cb01492fdc9b9ae3f306e08f38808a5e392",
-    "prior_tests": [
-      "UI099-01 | 099 | 本地单独命令，文件、链接、语法及显式调用策略检查 | 通过，退出码 0",
-      "UI099-02 | 099 | 本地 Python 和 Pillow，16 项精修与切图模拟用例 | 全部符合预期，测试驱动退出码 0",
-      "UI099-03 | 099 | 独立阅读模拟九种请求，含否定、询问、引用与换任务 | 与预期路由一致，单发口令的下一任务范围见技能正文"
-    ]
+    "scope": "工作台修订仅变更独立技能正文。已核对 PR 文件范围、提交差异与远端正文。",
+    "tests": [
+      "UI099-04 | 099 | 39d1d01e6933a6c17325e3c02e9b58931e137169 | 技能边界、相对链接和语法检查及 16 项 PNG 模拟测试 | 本地命令 | 通过，退出码 0",
+      "UI099-05 | 099 | 39d1d01e6933a6c17325e3c02e9b58931e137169 | 业务工作台与场景页独立指令试读 | 尺寸推演和目检 | 分流符合预期，未实机生成"
+    ],
+    "ci": "NOT_RUN 路径未命中现有工作流",
+    "results": "https://github.com/764052243/UI/pull/73"
   },
   "rules": {
     "branch": "main",
-    "commit": "670a10490fb5dc4ed9601e34d69c13d4acc8bf3b",
+    "commit": "87c85f2194f31cd322d6b3f935bbce54e42c4944",
     "public_blob": "62e26f6ef28ba2ec51a3d622f80b6ada67320d3e",
     "private_blob": "6b3da59b8011c83a56aeb833e0582fadf65b20ad",
-    "starting_status_blob": "f95f22d7acacc8ede41f04a5f2af9ab2657e1268",
+    "starting_status_blob": "914f52a18d47ccb7ecdc5e7d70fa4541162e471b",
     "skill_blobs": {
       "workutil-development-quality@1.0.2": "fef7abe55ce9d3a3ad1965a63dc75d6fda726cca",
-      "skills/design-requirement-understanding/SKILL.md": "991893003d0b480b633e3d6db8fc4601eaf641ee",
-      "skills/system-ui-design/SKILL.md": "5749a5306c2cd3953373c692675123fcf8fbd6bc",
+      "skills/design-requirement-understanding/SKILL.md": "6b007ab6c204760356c21782fd62ef19d8088077",
+      "skills/system-ui-design/SKILL.md": "910b5a5b65a499f8a29cd7c6deeb35a3fd555678",
       "skills/precise-local-edit/SKILL.md": "7dd60866441e6cb88b11cc497fb266cdcfc30e87",
       "skills/semantic-asset-export/SKILL.md": "7c82ed02d5b2d172e9c02e3d9241ce7db6f66fcf"
     },
-    "applied": "独立分支交付、按需路由、原技能保护、对照验收与只读检查。"
+    "applied": "在原功能分支续交独立技能，按业务页信息架构约束度分流，视觉与首屏容量独立验收。"
   },
   "iteration": {
     "base": "97138cb01492fdc9b9ae3f306e08f38808a5e392",
