@@ -2,45 +2,41 @@
   "agent_id": "099",
   "repository": "764052243/UI",
   "main_branch": "main",
-  "task": "按用户要求移除独立精研技能及可选入口，撤回 PR #73，不进入集成。",
+  "task": "已按用户要求移除精研技能，PR #73 已关闭且未合并，无待集成改动。",
   "feature_branch": "feature/099/workbuddy-ui-proof",
   "base_main": "670a10490fb5dc4ed9601e34d69c13d4acc8bf3b",
-  "latest_feature_commit": "27d6c95862768bef1d809a3e865ed4d9a03f3239",
-  "affected_paths": [
-    "skills/workbuddy-ui-proof/",
-    "README.md"
-  ],
-  "shared_files": [
-    "README.md"
-  ],
+  "latest_feature_commit": "5e9804961b136f89a715abeb070b1a6a74a526c3",
+  "affected_paths": [],
+  "shared_files": [],
   "api_changes": false,
   "database_changes": false,
-  "config_changes": [
-    "skills/workbuddy-ui-proof/agents/openai.yaml"
-  ],
+  "config_changes": [],
   "depends_on": [],
-  "state": "developing",
+  "state": "idle",
   "merge_ready": false,
-  "risk_notes": [
-    "PR #73 已关闭，未合并。仅在本次独立功能分支撤销该技能的全部增量，原有技能和主干不变。"
-  ],
-  "updated_at": "2026-12-31T06:58:32Z",
+  "risk_notes": [],
+  "updated_at": "2026-12-31T07:01:51Z",
   "pr": "https://github.com/764052243/UI/pull/73",
   "verification": {
+    "results": "https://github.com/764052243/UI/pull/73",
     "pr_status": "closed, unmerged",
     "main_checked": "257c0bc9d7b1a45c19b54522e4905cf145928440",
-    "scope": "主干技能目录及 README 均无精研入口，功能分支与基点仅相差该技能五个文件与 README 两行。"
+    "tests": [
+      "UI099-06 | 099 | 5e9804961b136f89a715abeb070b1a6a74a526c3 | 分支回读及差异复核 | GitHub | 精研五文件和 README 两行入口已移除，与添加前基点文件树相同，差异为零。",
+      "UI099-07 | 099 | 5e9804961b136f89a715abeb070b1a6a74a526c3 | 主干和技能路径核对 | GitHub | 主干未引入该技能，功能分支已无此目录和触发入口，PR 已关闭，原有技能未改。"
+    ],
+    "ci": "未运行。已撤回全部变更，无待集成文件。"
   },
   "rules": {
     "branch": "main",
-    "commit": "87c85f2194f31cd322d6b3f935bbce54e42c4944",
+    "commit": "257c0bc9d7b1a45c19b54522e4905cf145928440",
     "public_blob": "62e26f6ef28ba2ec51a3d622f80b6ada67320d3e",
-    "private_blob": "6b3da59b8011c83a56aeb833e0582fadf65b20ad",
-    "starting_status_blob": "b2ac8a697e6137146da7433e9d5efbd7adb60d53",
+    "private_blob": "750ae27cd39af1fff2fab9ed808cb33db18e33f3",
+    "starting_status_blob": "75f956b6e507b39328727e4c4f61aa33c0639349",
     "skill_blobs": {
       "workutil-development-quality@1.0.2": "fef7abe55ce9d3a3ad1965a63dc75d6fda726cca",
-      "skills/design-requirement-understanding/SKILL.md": "6b007ab6c204760356c21782fd62ef19d8088077",
-      "skills/system-ui-design/SKILL.md": "910b5a5b65a499f8a29cd7c6deeb35a3fd555678",
+      "skills/design-requirement-understanding/SKILL.md": "e076557bdbf62d1834014581d479c3a6d0da14f0",
+      "skills/system-ui-design/SKILL.md": "463270743d33095dca6969d86a1075fd0780af9b",
       "skills/precise-local-edit/SKILL.md": "7dd60866441e6cb88b11cc497fb266cdcfc30e87",
       "skills/semantic-asset-export/SKILL.md": "7c82ed02d5b2d172e9c02e3d9241ce7db6f66fcf"
     },
