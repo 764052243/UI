@@ -2,7 +2,7 @@
   "agent_id": "099",
   "repository": "764052243/UI",
   "main_branch": "main",
-  "task": "按工作台实图反馈修订精研，限制装饰区域并核查首屏业务容量，续交 PR #73。",
+  "task": "修订精研参考稿跟随、业务区装饰隔离和整屏工艺，明确按 PR 当前版本读取。",
   "feature_branch": "feature/099/workbuddy-ui-proof",
   "base_main": "670a10490fb5dc4ed9601e34d69c13d4acc8bf3b",
   "latest_feature_commit": "39d1d01e6933a6c17325e3c02e9b58931e137169",
@@ -19,22 +19,15 @@
     "skills/workbuddy-ui-proof/agents/openai.yaml"
   ],
   "depends_on": [],
-  "state": "ready_for_integration",
-  "merge_ready": true,
+  "state": "developing",
+  "merge_ready": false,
   "risk_notes": [
-    "WorkBuddy 真机出图与用户审美验收待验证。独立试读采用尺寸推演。",
-    "主干较初始基线更新，集成前由有权协调员复核目标分支、分支保护与必要检查。身份代次未核验，未运行依赖 PyYAML 的校验器。"
+    "正在复核明确指定参考稿时的构图、视觉细节和密度要求，需核对最新 PR 读取方式。"
   ],
-  "updated_at": "2026-12-31T02:20:39Z",
+  "updated_at": "2026-12-31T02:52:44Z",
   "pr": "https://github.com/764052243/UI/pull/73",
   "verification": {
-    "scope": "工作台修订仅变更独立技能正文。已核对 PR 文件范围、提交差异与远端正文。",
-    "tests": [
-      "UI099-04 | 099 | 39d1d01e6933a6c17325e3c02e9b58931e137169 | 技能边界、相对链接和语法检查及 16 项 PNG 模拟测试 | 本地命令 | 通过，退出码 0",
-      "UI099-05 | 099 | 39d1d01e6933a6c17325e3c02e9b58931e137169 | 业务工作台与场景页独立指令试读 | 尺寸推演和目检 | 分流符合预期，未实机生成"
-    ],
-    "ci": "NOT_RUN 路径未命中现有工作流",
-    "results": "https://github.com/764052243/UI/pull/73"
+    "prior_commit": "39d1d01e6933a6c17325e3c02e9b58931e137169"
   },
   "rules": {
     "branch": "main",
@@ -52,11 +45,12 @@
     "applied": "在原功能分支续交独立技能，按业务页信息架构约束度分流，视觉与首屏容量独立验收。"
   },
   "iteration": {
-    "base": "97138cb01492fdc9b9ae3f306e08f38808a5e392",
+    "base": "39d1d01e6933a6c17325e3c02e9b58931e137169",
     "policy_commit": "87c85f2194f31cd322d6b3f935bbce54e42c4944",
     "paths": [
-      "skills/workbuddy-ui-proof/SKILL.md"
+      "skills/workbuddy-ui-proof/SKILL.md",
+      "skills/workbuddy-ui-proof/references/compare.md"
     ],
-    "purpose": "仅修订精研技能，保留原有技能及显式触发入口。"
+    "purpose": "修订独立精研技能及同题试用指令，排除使用旧稿固定装饰栏、以整屏背景替代产品设计的问题。"
   }
 }
